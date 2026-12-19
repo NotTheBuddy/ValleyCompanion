@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/__pycache__/
+*.py[cod]
+*.user
+*.suo
+*.zip
+*.dll
+*.pdb
+.vs/
+.idea/
+config.json
+Saves/
