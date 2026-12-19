@@ -9,6 +9,7 @@ namespace ValleyCompanion;
 internal sealed class SharedStorageMenu : IClickableMenu
 {
     private readonly SharedStorage storage;
+    private readonly bool allowChanges;
     private readonly string[] categories = { "All", "Materials", "Crops & Forage", "Fishing", "Food", "Animal & Artisan", "Seeds & Garden", "Gear & Misc" };
     private List<SharedStorage.Container> containers;
     private List<SharedStorage.Group> groups = new();
@@ -31,9 +32,12 @@ internal sealed class SharedStorageMenu : IClickableMenu
     private Rectangle GridSlot(int i) => new(gridX + i % columns * cell, gridY + i / columns * cell, cell - 3, cell - 3);
     private Rectangle BagSlot(int i) => new(gridX + i % 12 * cell, bagY + i / 12 * cell, cell - 3, cell - 3);
 
-    internal SharedStorageMenu(SharedStorage storage) : base(0, 0, 0, 0, true)
+    internal SharedStorageMenu(SharedStorage storage, bool allowChanges) : base(0, 0, 0, 0, true)
     {
         this.storage = storage;
+        this.allowChanges = allowChanges;
+        if (!allowChanges)
+            status = "Browse only. Hover an item to find its chest. Enable conveniences in settings to move items.";
         containers = storage.FindChests();
         search = new TextBox(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, Game1.smallFont, Game1.textColor);
         search.OnEnterPressed += _ => { search.Selected = false; Rebuild(); };
@@ -74,6 +78,7 @@ internal sealed class SharedStorageMenu : IClickableMenu
 
     private bool Transfer(int x, int y, bool one)
     {
+        if (!allowChanges) return false;
         for (int i = 0; i < PageSize && page * PageSize + i < groups.Count; i++)
             if (GridSlot(i).Contains(x, y))
             {
@@ -108,7 +113,7 @@ internal sealed class SharedStorageMenu : IClickableMenu
         if (search.Selected) { Game1.keyboardDispatcher.Subscriber = search; return; }
         for (int i = 0; i < categories.Length; i++)
             if (CategoryButton(i).Contains(x, y)) { category = categories[i]; page = 0; Rebuild(); return; }
-        if (OrganizeButton.Contains(x, y))
+        if (allowChanges && OrganizeButton.Contains(x, y))
         {
             int moved = storage.Organizer?.Invoke() ?? 0;
             containers = storage.FindChests();
@@ -123,7 +128,7 @@ internal sealed class SharedStorageMenu : IClickableMenu
             Rebuild();
             return;
         }
-        if (QuickButton.Contains(x, y))
+        if (allowChanges && QuickButton.Contains(x, y))
         {
             int moved = SharedStorage.QuickStack(containers, Game1.player);
             status = $"Quick stacked {moved} items. Hotbar, tools and quest items stay with you.";
@@ -158,7 +163,7 @@ internal sealed class SharedStorageMenu : IClickableMenu
     public override void performHoverAction(int x, int y)
     {
         hoverItem = null; hoverText = "";
-        if (QuickButton.Contains(x, y)) hoverText = "Store matching backpack stacks. Keeps hotbar, tools, equipment and quest items.";
+        if (allowChanges && QuickButton.Contains(x, y)) hoverText = "Store matching backpack stacks. Keeps hotbar, tools, equipment and quest items.";
         for (int i = 0; i < PageSize && page * PageSize + i < groups.Count; i++)
             if (GridSlot(i).Contains(x, y))
             {
@@ -193,8 +198,12 @@ internal sealed class SharedStorageMenu : IClickableMenu
         Panel(b, new Rectangle(xPositionOnScreen, yPositionOnScreen, width, height), new Color(24, 42, 34));
         b.DrawString(Game1.dialogueFont, "Shared Storage", new Vector2(xPositionOnScreen + 24, yPositionOnScreen + 20), Color.LightGoldenrodYellow);
         Label(b, $"{containers.Count} chests | {containers.Sum(c => c.Chest.Items.Count(i => i != null))}/{containers.Sum(c => c.Chest.GetActualCapacity())} slots", xPositionOnScreen + 310, yPositionOnScreen + 30, Color.White, .85f);
-        Panel(b, QuickButton, new Color(82, 105, 61)); Label(b, "Quick stack", QuickButton.X + 12, QuickButton.Y + 8, Color.White);
-        Panel(b, OrganizeButton, new Color(63,85,64)); Label(b, "Organize chests", OrganizeButton.X+8, OrganizeButton.Y+8, Color.White,.8f);
+        if (allowChanges)
+        {
+            Panel(b, QuickButton, new Color(82, 105, 61)); Label(b, "Quick stack", QuickButton.X + 12, QuickButton.Y + 8, Color.White);
+            Panel(b, OrganizeButton, new Color(63,85,64)); Label(b, "Organize chests", OrganizeButton.X+8, OrganizeButton.Y+8, Color.White,.8f);
+        }
+        else Label(b, "BROWSE ONLY", OrganizeButton.X + 8, OrganizeButton.Y + 8, Color.LightGoldenrodYellow, .8f);
         search.Draw(b);
         if (string.IsNullOrWhiteSpace(search.Text) && !search.Selected) Label(b, "Search items...", search.X + 12, search.Y + 11, Color.Gray, .9f);
         Panel(b, SortButton, new Color(63,85,64)); Label(b, "Sort: " + SortLabels[sortMode], SortButton.X+8, SortButton.Y+8, Color.White,.8f);
@@ -216,7 +225,7 @@ internal sealed class SharedStorageMenu : IClickableMenu
         Panel(b, PreviousButton, new Color(63, 85, 64)); Label(b, "<", PreviousButton.X + 25, PreviousButton.Y + 5, Color.White);
         Label(b, $"Page {page + 1} / {PageCount}", gridX + 82, bagY - 46, Color.White, .9f);
         Panel(b, NextButton, new Color(63, 85, 64)); Label(b, ">", NextButton.X + 25, NextButton.Y + 5, Color.White);
-        Label(b, "YOUR BACKPACK - click to store", gridX + 328, bagY - 40, Color.LightGoldenrodYellow, .8f);
+        Label(b, allowChanges ? "YOUR BACKPACK - click to store" : "YOUR BACKPACK", gridX + 328, bagY - 40, Color.LightGoldenrodYellow, .8f);
         for (int i = 0; i < 36; i++)
         {
             Rectangle rect = BagSlot(i);

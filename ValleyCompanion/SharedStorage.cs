@@ -156,17 +156,19 @@ internal sealed class SharedStorage
         return $"{name} @ {c.Location.DisplayName} ({c.Tile.X:0},{c.Tile.Y:0})";
     }
 
-    internal List<string> Report()
+    internal List<string> Report(ModConfig config)
     {
         var chests = FindChests();
         var lines = new List<string>
         {
-            "ONE SHARED STORAGE",
-            "B opens every ordinary player chest in one categorized, searchable view.",
-            "Click a chest normally for the same shared view. Ctrl+B opens the old chest browser.",
-            "Left click: move a stack. Right click: move one. Quick stack keeps your hotbar.",
+            "SHARED STORAGE",
+            config.SharedStorageEnabled
+                ? $"{config.StorageKey} opens searchable storage in single-player. Hover a stack to see its locations."
+                : "Shared storage is disabled. You can still review the chest list here.",
+            config.Enabled && config.SharedStorageEnabled
+                ? "Left click moves a stack. Right click moves one. Quick stack skips your hotbar."
+                : "Browsing this report leaves all items in place.",
             $"{chests.Count} linked chests / {chests.Sum(c => c.Chest.GetActualCapacity())} total slots.",
-            "Items stay in their real chests. Existing machine setups keep working.",
             ""
         };
         lines.AddRange(chests.Select(c => $"{ChestLabel(c)}: {c.Chest.Items.Count(i => i != null)}/{c.Chest.GetActualCapacity()} slots{(c.Production ? " - production connected" : "")}"));

@@ -1,0 +1,55 @@
+name: Report a bug
+description: Report a preview problem, a storage layout error or a ZIP checker issue.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. Use a test farm or a copy of your save for gameplay checks.
+        This report is public. Remove personal details and private paths. Please omit saves, full logs, game files, DLLs and third-party software.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Gameplay or installation
+        - Browser map
+        - Chest grouping tests
+        - ZIP checker
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Valley Companion version or commit
+      description: Include the preview suffix, if present.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Test setup
+      description: |
+        Include the operating system. For gameplay, add game and SMAPI versions, relevant settings and any other mods needed.
+        For tools, give the Python or .NET version.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Smallest steps that reproduce the problem
+      description: Include a simple tile map, relative archive filenames or an example command if helpful.
+      placeholder: |
+        1. Leave room for three pieces of wood in a chest.
+        2. Try to deposit ten pieces from the backpack.
+        3. Check both stacks.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Include before and after counts or a short redacted error message. Mention how often the problem occurs.
+    validations:
+      required: true

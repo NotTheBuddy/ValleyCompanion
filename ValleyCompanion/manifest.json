@@ -1,12 +1,13 @@
 {
   "Name": "Valley Companion",
   "Author": "Valley Companion contributors",
-  "Version": "1.7.1",
-  "Description": "Remote museum and shared storage, Skull Cavern and daily haul journals, bedtime sales, bundle planning and everyday conveniences.",
+  "Version": "1.8.0-beta.1",
+  "Description": "Search chests and plan the day. Item transfers and automation are optional.",
   "UniqueID": "Owner.ValleyCompanion",
   "EntryDll": "ValleyCompanion.dll",
   "MinimumApiVersion": "4.5.2",
   "MinimumGameVersion": "1.6.15",
+  "UpdateKeys": [ "GitHub:NotTheBuddy/ValleyCompanion" ],
   "Dependencies": [
     { "UniqueID": "spacechase0.GenericModConfigMenu", "IsRequired": false },
     { "UniqueID": "Pathoschild.Automate", "IsRequired": false },

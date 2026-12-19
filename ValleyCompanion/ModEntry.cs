@@ -81,7 +81,7 @@ public sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("valley_status", "Print Valley Companion's daily report.", (_, _) =>
         {
             if (!Context.IsWorldReady) { Monitor.Log("Load a farm first.", LogLevel.Info); return; }
-            Monitor.Log(string.Join(Environment.NewLine, Reports.Today()), LogLevel.Info);
+            Monitor.Log(string.Join(Environment.NewLine, Reports.Today(Config)), LogLevel.Info);
         });
         helper.ConsoleCommands.Add("valley_menu", "Open the Valley Companion planner after loading a farm.", (_, _) =>
         {
@@ -98,7 +98,7 @@ public sealed class ModEntry : Mod
         {
             if (Context.IsWorldReady) Monitor.Log(string.Join(Environment.NewLine, FieldAssist.BubbleReport()), LogLevel.Info);
         });
-        Monitor.Log("Valley Companion loaded. F6: dashboard; F7: settings; F5: HUD.", LogLevel.Info);
+        Monitor.Log($"Valley Companion loaded. {Config.DashboardKey} opens the planner, {Config.SettingsKey} opens settings, {Config.HudKey} toggles the HUD.", LogLevel.Info);
     }
 
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
@@ -121,7 +121,7 @@ public sealed class ModEntry : Mod
             configMenu.AddNumberOption(ModManifest, get, set, () => name, () => tip, min, max);
         Section("Dashboard and controls");
         Toggle("Enable conveniences", () => Config.Enabled, v => Config.Enabled = v,
-            "Turns gameplay assistance on/off. Your information dashboard remains available.");
+            "Off keeps the planner, checklist and storage search available. On allows inventory changes, the journal and any automation you enable.");
         Toggle("Show on-screen checklist", () => Config.ShowHud, v => Config.ShowHud = v, "F5 toggles this while playing.");
         Toggle("Morning reminder", () => Config.MorningReminder, v => Config.MorningReminder = v, "Shows a short reminder when you wake up.");
         Number("Checklist horizontal position", () => Config.HudX, v => Config.HudX = v, 0, 2000, "Pixels from the left edge; clamped to the screen.");
@@ -133,9 +133,9 @@ public sealed class ModEntry : Mod
         Toggle("Automatically donate bundle items", () => Config.AutoDonateBundles, v => Config.AutoDonateBundles = v,
             "Uses exactly the required items from your backpack for unlocked Community Center bundles. Waits for full quantities. Single-player only; does not spend gold.");
         Toggle("Enable shared storage", () => Config.SharedStorageEnabled, v => Config.SharedStorageEnabled = v,
-            "B opens your ordinary chests together, including production and beach chests. Automatically categorized and searchable. Single-player only.");
+            "Single-player chest search works with conveniences off. Enable conveniences to move items and organize chests.");
         Toggle("Open shared view when clicking chests", () => Config.ReplaceChestMenus, v => Config.ReplaceChestMenus = v,
-            "Ordinary chest interactions open the shared view. Hold Ctrl while opening a chest for its original menu.");
+            "Requires conveniences and shared storage. Hold Ctrl to open the original chest menu.");
         configMenu.AddKeybind(ModManifest, () => Config.StorageKey, v => Config.StorageKey = v, () => "Shared storage key");
         Toggle("Fill pet bowls each morning", () => Config.AutoWaterPetBowls, v => Config.AutoWaterPetBowls = v, "Fills built pet bowls automatically.");
         Toggle("Pet cats and dogs each day", () => Config.AutoPetPets, v => Config.AutoPetPets = v, "Uses the normal daily pet interaction, once per pet.");
@@ -256,7 +256,7 @@ public sealed class ModEntry : Mod
             OpenKitchen();
             Helper.Input.Suppress(e.Button);
         }
-        else if (e.Button == Config.ShippingKey && Config.EasyShippingEnabled)
+        else if (e.Button == Config.ShippingKey && Config.Enabled && Config.EasyShippingEnabled)
         { OpenShipping(); Helper.Input.Suppress(e.Button); }
         else if (e.Button == Config.DashboardKey)
         {
@@ -268,7 +268,7 @@ public sealed class ModEntry : Mod
             OpenSettings();
             Helper.Input.Suppress(e.Button);
         }
-        else if (e.Button == Config.RewardsKey)
+        else if (e.Button == Config.RewardsKey && Config.Enabled)
         {
             Automation.OpenRewards();
             Helper.Input.Suppress(e.Button);
@@ -284,7 +284,7 @@ public sealed class ModEntry : Mod
     internal void OpenSettings()
     {
         if (configMenu != null) configMenu.OpenModMenu(ModManifest);
-        else Game1.addHUDMessage(new HUDMessage("Settings: edit ValleyCompanion/config.json and restart.", HUDMessage.newQuest_type));
+        else Game1.addHUDMessage(new HUDMessage("Install Generic Mod Config Menu or edit ValleyCompanion/config.json and restart.", HUDMessage.newQuest_type));
     }
 
     internal void OpenStorage()
@@ -292,10 +292,10 @@ public sealed class ModEntry : Mod
         if (!Context.IsPlayerFree || !Config.SharedStorageEnabled) return;
         if (Context.IsMultiplayer)
         {
-            Game1.addHUDMessage(new HUDMessage("Shared storage is single-player only. Ctrl+B opens the chest browser.", HUDMessage.newQuest_type));
+            Game1.addHUDMessage(new HUDMessage("Shared storage is single-player only.", HUDMessage.newQuest_type));
             return;
         }
-        Game1.activeClickableMenu = new SharedStorageMenu(Shared);
+        Game1.activeClickableMenu = new SharedStorageMenu(Shared, allowChanges: Config.Enabled);
     }
 
     private static readonly (string Id, string Owner, string Label)[] Shops =
@@ -327,7 +327,7 @@ public sealed class ModEntry : Mod
 
     internal void OpenShipping()
     {
-        if (!Context.IsPlayerFree || !Config.EasyShippingEnabled) return;
+        if (!Context.IsPlayerFree || !Config.Enabled || !Config.EasyShippingEnabled) return;
         if (Context.IsMultiplayer)
         { Game1.addHUDMessage(new HUDMessage("Remote shipping is single-player only.", HUDMessage.newQuest_type)); return; }
         Game1.activeClickableMenu = new ShippingMenu(this);
@@ -452,13 +452,13 @@ public sealed class ModEntry : Mod
 
     private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
     {
-        if (Context.IsWorldReady && !Context.IsMultiplayer && Config.SharedStorageEnabled && Config.ReplaceChestMenus
+        if (Context.IsWorldReady && !Context.IsMultiplayer && Config.Enabled && Config.SharedStorageEnabled && Config.ReplaceChestMenus
             && !Helper.Input.IsDown(SButton.LeftControl) && !Helper.Input.IsDown(SButton.RightControl)
             && e.NewMenu is ItemGrabMenu grab && grab.context is StardewValley.Objects.Chest chest
             && SharedStorage.IsEligible(chest) && grab.heldItem == null && Game1.activeClickableMenu == grab)
         {
             grab.exitThisMenu(false);
-            Game1.activeClickableMenu = new SharedStorageMenu(Shared);
+            Game1.activeClickableMenu = new SharedStorageMenu(Shared, allowChanges: Config.Enabled);
             return;
         }
         if (Context.IsWorldReady && Config.Enabled && e.NewMenu is BobberBar bar && Config.FishingBarExtraPixels > 0)
@@ -468,7 +468,7 @@ public sealed class ModEntry : Mod
     private void RefreshHud()
     {
         if (!Context.IsWorldReady) return;
-        try { sessions.Value.HudLines = Reports.Hud(Config.DashboardKey.ToString()).Concat(Config.Enabled ? Fields.Hud() : Array.Empty<string>()).Concat(Config.QuestReminders ? Reports.DueQuests().Take(1) : Array.Empty<string>()).ToArray(); }
+        try { sessions.Value.HudLines = Reports.Hud(Config).Concat(Config.Enabled ? Fields.Hud() : Array.Empty<string>()).Concat(Config.QuestReminders ? Reports.DueQuests().Take(1) : Array.Empty<string>()).ToArray(); }
         catch (Exception ex) { Monitor.LogOnce($"Couldn't refresh daily checklist: {ex.Message}", LogLevel.Warn); }
     }
 

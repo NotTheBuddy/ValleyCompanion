@@ -1,0 +1,29 @@
+VALLEY COMPANION   /   1.8.0-beta.1
+Windows, single player. Target versions are Stardew Valley 1.6.15 and SMAPI 4.5.2.
+
+This preview needs in-game testing. Start with a separate farm or a copy of
+your save. Back up your save before trying the mod.
+
+1. Close the game. If updating, move your old ValleyCompanion folder outside
+   Mods. An existing config.json may enable changes to inventory and gameplay.
+2. Extract ValleyCompanion into Mods. You should have these two files
+   directly inside Mods/ValleyCompanion along with the license and this guide.
+
+   manifest.json
+   ValleyCompanion.dll
+
+3. Start the game through SMAPI and load a single-player test farm.
+4. Press B to browse eligible chests. Use search and hover over a result to
+   locate it. On a fresh install this view starts with transfers disabled.
+5. F6 opens the planner. F5 toggles the checklist. F7 opens settings if
+   Generic Mod Config Menu is installed. Otherwise, quit the game and edit
+   the generated config.json. Enabled=false keeps conveniences switched off.
+
+To uninstall, close the game and remove the ValleyCompanion folder from Mods.
+Removing files does not revert changes already saved in game.
+
+Issues and feedback
+https://github.com/NotTheBuddy/ValleyCompanion/issues
+
+Include versions, steps and expected behavior. Omit save files, personal
+paths and full logs. Developed with AI assistance. MIT licensed.

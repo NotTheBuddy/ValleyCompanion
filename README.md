@@ -1,12 +1,33 @@
 # Valley Companion
 
-A single-player [SMAPI](https://smapi.io/) mod that brings storage, museum donations, daily planning and shipping into one place. The source includes two small tools that other mod developers can use without a copy of the game.
+**Search your chests with B. Check what still needs doing with F6.** Valley Companion is a single-player Stardew Valley mod for SMAPI. On a fresh install you can browse eligible chests and inspect your daily checklist with automatic chores and inventory transfers off.
 
-| For | Start here |
+[Download the Windows beta ZIP](https://github.com/NotTheBuddy/ValleyCompanion/releases/download/v1.8.0-beta.1/ValleyCompanion-1.8.0-beta.1.zip) · [Try the interactive storage map](https://notthebuddy.github.io/ValleyCompanion/) · [Report a problem](https://github.com/NotTheBuddy/ValleyCompanion/issues/new?template=bug.yml)
+
+## Install the preview
+
+Target versions are Stardew Valley 1.6.15 and [SMAPI 4.5.2](https://smapi.io/) on Windows. **Use a single-player test farm or a copy of your save.** In-game validation of this preview is pending. Back up your save before testing.
+
+1. Close the game. If updating, move the previous ValleyCompanion directory outside Mods. An existing config can re-enable automation.
+2. Extract the folder from the [installable ZIP](https://github.com/NotTheBuddy/ValleyCompanion/releases/tag/v1.8.0-beta.1) inside Mods. You should see `Mods/ValleyCompanion/manifest.json` and `Mods/ValleyCompanion/ValleyCompanion.dll`.
+3. Start through SMAPI. Store an item in an ordinary chest. Press **B**, search by name and hover over the result to check its location. A fresh install should show **BROWSE ONLY**. Let us know if the location or stack count differs.
+
+| Key | First-run behavior |
 | --- | --- |
-| Players | [Build and install](#build-and-install) and [first run](#first-run) |
-| Mod authors | [Find connected storage](tests/README.md) in C# or [check a mod ZIP](tools/README.md) with Python |
-| Contributors | [Reproduce the checks](#run-the-checks) and [see what they cover](docs/verification.md) |
+| B | Search and filter shared storage in single player |
+| F6 | View crops, people, bundles and other daily reports |
+| F5 | Toggle the on-screen checklist |
+| F7 | Open settings with Generic Mod Config Menu installed |
+
+To allow transfers and organization, enable conveniences in settings. With no settings mod, quit and edit `Enabled` in the generated `config.json`. Review the [other settings](ValleyCompanion/ModConfig.cs) first. Automation can move items, process goods, donate or sell supplies. To uninstall, close the game and remove the ValleyCompanion directory. Changes already saved will remain.
+
+## Help improve the project
+
+Two [starter tasks](https://github.com/NotTheBuddy/ValleyCompanion/contribute) need no game installation. You can also send a layout link from the [interactive map](https://notthebuddy.github.io/ValleyCompanion/) in a bug report. See [contribution instructions](CONTRIBUTING.md).
+
+- [Python](https://github.com/NotTheBuddy/ValleyCompanion/issues/1) — help a mod author find a misplaced DLL.
+- [C#](https://github.com/NotTheBuddy/ValleyCompanion/issues/2) — show a failing layout as a 3×3 diagram.
+- [Use the ZIP checker](tools/README.md) or [reuse the storage traversal](tests/README.md) in your own project.
 
 ## What happens when a chest touches a machine?
 
@@ -22,37 +43,15 @@ The sorter keeps chests A and B together and chests C and D together. The gap se
 
 [FarmJournal](ValleyCompanion/FarmJournal.cs) checks available stock again when a player approves a suggested sale. A suggestion shrinks if the player has already moved or used some of the stock. The journal also checks outstanding bundles, museum donations and item delivery quests.
 
-## Build and install
+## Build from source
 
-The source release targets Windows, Stardew Valley 1.6.15, SMAPI 4.5.2 and the .NET 8 SDK. The mod targets .NET 6 to match the game. The first build restores ModBuildConfig from NuGet.
-
-1. Install the game, [SMAPI](https://smapi.io/) and a .NET 8 SDK. Download this repository and open a shell at its root.
-2. Replace the example game directory with the folder containing the game and SMAPI.
+To compile from a checkout, install .NET SDK 8, the game and SMAPI. Substitute your game directory in the following command. The first build restores ModBuildConfig from NuGet.
 
 ~~~powershell
 dotnet build ValleyCompanion/ValleyCompanion.csproj -c Release "-p:GamePath=C:\Games\Stardew Valley"
 ~~~
 
-3. In the game's Mods directory, create a folder named ValleyCompanion. Copy these two files into it.
-
-   - `ValleyCompanion/manifest.json`
-   - `ValleyCompanion/bin/Release/net6.0/ValleyCompanion.dll`
-
-4. Launch through SMAPI. Automatic deployment is disabled during the build. The GitHub source ZIP requires a build before installation.
-
-## First run
-
-**Back up your save and start with a copy.** Several features start enabled, including automatic chest sorting, processing, donations, shipping of selected surplus items and combat assists. These can move or consume items and change progression. In the title menu, configure the mod with Generic Mod Config Menu, or launch once, quit before loading a farm and edit the generated `config.json`. See [ModConfig.cs](ValleyCompanion/ModConfig.cs) for settings and defaults.
-
-| Default key | Action |
-| --- | --- |
-| B | Search shared storage |
-| I | Open the museum desk |
-| V | Review shipping |
-| F6 | Open the planner |
-| F7 | Open settings |
-
-Use the Chests Anywhere name prefixes `Keep:` or `Manual:` to exclude a chest from the sorter. This is a rule for the sorter. Other mods may use different rules.
+Copy `ValleyCompanion/bin/Release/net6.0/ValleyCompanion.dll` and `ValleyCompanion/manifest.json` to a folder called ValleyCompanion under Mods. The project disables automatic deployment.
 
 ## Run the checks
 
@@ -68,10 +67,6 @@ To inspect an installable SMAPI mod ZIP, run the following command. The checker 
 ~~~sh
 python tools/check_mod_zip.py --json path/to/mod.zip
 ~~~
-
-## Contributing
-
-For a routing problem, include a minimal tile map, expected groups and observed groups. For a packaging problem, include the relevant filenames, a small example manifest and the checker output. Remove private paths and identifying information. Please keep saves, game files and third-party mods out of issues and pull requests.
 
 ## Credits and license
 

@@ -1,5 +1,15 @@
 # Verification notes
 
+## Installable preview 1.8.0-beta.1
+
+On Windows, the Release build compiled with no errors or warnings. The installable ZIP passed the archive checker and contains only the mod DLL, manifest, license and installation notes.
+
+A local check loaded the DLL directly from that ZIP and constructed its settings object. Shared storage was on, conveniences and all 16 Auto-prefixed switches were off. Normalizing the defaults left all 73 properties unchanged. These checks cover the shipped defaults. Existing configurations may override them.
+
+The [browser map](https://notthebuddy.github.io/ValleyCompanion/) models the grouping step using JavaScript. The demo covers empty cells, chests and machines. It does not simulate inventory transfers, locks or other mods. Run `node tests/browser-map.cjs` to check the sample cases with Node.js 18 or newer.
+
+In-game verification of this preview is outstanding. Try the browse-only check in [the install guide](../INSTALL.txt) first. For the advanced checks below, use a copy of a single-player save and opt in only to the features being tested.
+
 ## Source release 1.7.1
 
 The mod built in Release mode on Windows with .NET SDK 8.0.426 against the local game and SMAPI installation. The compiler reported zero errors and zero warnings. The release changes how the storage traversal is organized. A full in-game run of this version remains outstanding.

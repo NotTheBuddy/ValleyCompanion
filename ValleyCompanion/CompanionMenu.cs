@@ -42,9 +42,9 @@ internal sealed class CompanionMenu : IClickableMenu
         {
             List<string> raw = tab switch
             {
-                0 => Reports.Today(), 1 => Reports.People(), 2 => Reports.Bundles(),
-                3 => mod.Shared.Report(),
-                4 => Reports.Activity(), 5 => Reports.Fishing(), _ => Reports.Help()
+                0 => Reports.Today(mod.Config), 1 => Reports.People(), 2 => Reports.Bundles(),
+                3 => mod.Shared.Report(mod.Config),
+                4 => Reports.Activity(), 5 => Reports.Fishing(), _ => Reports.Help(mod.Config)
             };
             lines = raw.SelectMany(line => Game1.parseText(line, Game1.smallFont, width - 64).Split('\n')).ToList();
         }
@@ -59,7 +59,7 @@ internal sealed class CompanionMenu : IClickableMenu
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
         if (SettingsButton.Contains(x, y)) { mod.OpenSettings(); return; }
-        if (JournalButton.Contains(x, y)) { mod.Journal.Open(JournalView.Today); return; }
+        if (mod.Journal.Enabled && JournalButton.Contains(x, y)) { mod.Journal.Open(JournalView.Today); return; }
         for (int i = 0; i < tabs.Length; i++)
         {
             if (new Rectangle(xPositionOnScreen + 24 + i * (width - 48) / tabs.Length, yPositionOnScreen + 72, (width - 48) / tabs.Length, 42).Contains(x, y))
@@ -93,8 +93,11 @@ internal sealed class CompanionMenu : IClickableMenu
         b.DrawString(Game1.dialogueFont, "Valley Companion", new Vector2(xPositionOnScreen + 24, yPositionOnScreen + 20), Color.LightGoldenrodYellow);
         b.Draw(Game1.staminaRect, SettingsButton, new Color(63, 85, 64));
         b.DrawString(Game1.smallFont, "Settings", new Vector2(SettingsButton.X + 12, SettingsButton.Y + 8), Color.White);
-        b.Draw(Game1.staminaRect, JournalButton, new Color(63, 85, 64));
-        b.DrawString(Game1.smallFont, "Journal", new Vector2(JournalButton.X + 12, JournalButton.Y + 8), Color.White);
+        if (mod.Journal.Enabled)
+        {
+            b.Draw(Game1.staminaRect, JournalButton, new Color(63, 85, 64));
+            b.DrawString(Game1.smallFont, "Journal", new Vector2(JournalButton.X + 12, JournalButton.Y + 8), Color.White);
+        }
         for (int i = 0; i < tabs.Length; i++)
         {
             int tx = xPositionOnScreen + 24 + i * (width - 48) / tabs.Length;

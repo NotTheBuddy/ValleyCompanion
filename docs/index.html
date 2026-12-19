@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valley Companion · Stardew Valley storage search and farm planner</title>
+<meta name="description" content="Find items in chests, plan your day and test storage layouts in your browser. A community-made, open-source SMAPI mod.">
+<meta name="theme-color" content="#143f37">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="leaf" viewBox="0 0 48 48">
+<rect width="48" height="48" rx="14" fill="#174638"/>
+<path d="M24 37V24" stroke="#f9e5a3" stroke-width="3" stroke-linecap="round"/>
+<path d="M24 29Q9 29 9 15Q24 16 24 29" fill="#d7e99c"/><path d="M24 25Q23 10 39 9Q39 24 24 25" fill="#ffd576"/>
+</symbol>
+<symbol id="chest" viewBox="0 0 60 60">
+<ellipse cx="30" cy="51" rx="26" ry="4" fill="#1f403a" opacity=".16"/>
+<g stroke="#512f22" stroke-width="3" stroke-linejoin="round">
+<rect x="8" y="19" width="44" height="30" rx="4" fill="#b96735"/>
+<path d="M7 29V21Q7 13 16 13H44Q53 13 53 21V29Z" fill="#f3a24a"/>
+<path d="M10 36H50M10 43H50" opacity=".36" stroke-width="2"/>
+<path d="M14 14H19V48H14ZM41 14H46V48H41Z" fill="#e5b469" stroke-width="2"/>
+<path d="M6 27H54V32H6Z" fill="#683826" stroke-width="2"/>
+<rect x="24" y="25" width="12" height="12" rx="2" fill="#ffe289"/>
+</g><circle cx="30" cy="31" r="2" fill="#5e3721"/>
+</symbol>
+<symbol id="machine" viewBox="0 0 60 60">
+<ellipse cx="30" cy="52" rx="23" ry="4" fill="#1f403a" opacity=".16"/>
+<g stroke="#183e40" stroke-width="3" stroke-linejoin="round">
+<path d="M30 8H43V25H30Z" fill="#608792"/><rect x="28" y="6" width="17" height="6" rx="2" fill="#aacfcd"/>
+<path d="M11 49V29L19 19H41L49 29V49Z" fill="#71a3a3"/>
+<path d="M11 29H49L48 34H12Z" fill="#bee2d5" stroke-width="2"/>
+<path d="M21 49V43Q21 30 30 30Q39 30 39 43V49Z" fill="#213a3a"/>
+<rect x="8" y="47" width="44" height="5" rx="2" fill="#98c5be"/>
+</g><path d="M30 34Q42 45 30 46Q20 46 30 34" fill="#ffb337"/><path d="M31 39L34 45H27Z" fill="#ffeb9a"/>
+</symbol>
+</defs></svg>
+<header><a class="brand" href="./"><svg aria-hidden="true"><use href="#leaf"/></svg> Valley Companion</a>
+<nav><a href="#install">Install</a><a href="#contribute">Contribute</a><a href="https://github.com/NotTheBuddy/ValleyCompanion">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="kicker"><i></i> SMAPI mod · 1.8 beta</div>
+<h1>Find the chest.<br>Get back to <em>farming.</em></h1>
+<p class="lead">Search your Stardew Valley chests with <kbd>B</kbd>. Open the daily planner with <kbd>F6</kbd> to check crops, gifts and bundles.</p>
+<div class="actions"><a class="primary" href="https://github.com/NotTheBuddy/ValleyCompanion/releases/download/v1.8.0-beta.1/ValleyCompanion-1.8.0-beta.1.zip">↓ &nbsp;Download mod ZIP</a><a href="#install">Setup guide</a></div>
+<p class="fine">Windows · Single player · Requires SMAPI<br>New installs start in browse mode. Back up your save first.</p>
+</div>
+<div class="demo" id="demo">
+<div class="demohead"><h2>Try a storage layout</h2><button type="button" id="reset">Reset ↺</button></div>
+<p>Tap a tile to cycle through chest, machine and empty. Connect the two lines by filling the middle gap.</p>
+<div class="board" id="board" role="group" aria-label="Editable storage layout"></div>
+<div class="key"><span><svg aria-hidden="true"><use href="#chest"/></svg>Chest</span><span><svg aria-hidden="true"><use href="#machine"/></svg>Machine</span><button type="button" id="copy">Copy layout link</button></div>
+<div class="result"><strong id="total" aria-live="polite"></strong><span id="explain"></span></div>
+<p class="caption">This browser model shows the optional sorter's grouping rule. It uses sample tiles and never reads a save.</p>
+<noscript>Enable JavaScript to try the storage map.</noscript>
+</div>
+</section>
+<section id="install" class="section">
+<div><span class="eyebrow">01 &nbsp;/&nbsp; Players</span><h2>Your first morning</h2>
+<p>Built for Stardew Valley 1.6.15 and <a href="https://smapi.io/">SMAPI 4.5.2</a>. This preview still needs in-game testing. Use a copy of a single-player farm.</p></div>
+<ol>
+<li><strong>Install the ZIP.</strong> Close the game. Extract the ValleyCompanion folder into Mods. Check that the manifest and DLL sit directly inside that folder.</li>
+<li><strong>Search for something you stored.</strong> Start through SMAPI, load your test farm and press B. Search for an item and hover over the result to see its location.</li>
+<li><strong>Check your day.</strong> Open F6. Try People or Bundles. F5 toggles the checklist. For options, use F7 with Generic Mod Config Menu installed.</li>
+</ol>
+</section>
+<aside><strong>Updating?</strong> Your existing config can still enable transfers, sorting and shipping. Move the old mod folder outside Mods before testing the new defaults. To uninstall, close the game and remove the new folder. Changes already saved in game will remain.</aside>
+<section class="section" id="contribute">
+<div><span class="eyebrow">02 &nbsp;/&nbsp; Contributors</span><h2>Help test a small part</h2>
+<p>Found two supply lines that group incorrectly? Use the layout above to show us. Only neighboring tiles that share an edge connect. Chests outside machine groups join the shared pool.</p>
+<a class="outlined" href="https://github.com/NotTheBuddy/ValleyCompanion/issues/new?template=bug.yml">Report a problem ↗</a></div>
+<div class="links">
+<a href="https://github.com/NotTheBuddy/ValleyCompanion/issues/1"><span>Python · First issue</span>Locate a misplaced DLL in a ZIP ↗</a>
+<a href="https://github.com/NotTheBuddy/ValleyCompanion/issues/2"><span>C# · First issue</span>Show a failing test as a tile map ↗</a>
+<a href="https://github.com/NotTheBuddy/ValleyCompanion/blob/main/CONTRIBUTING.md"><span>No game needed</span>Run the checks locally ↗</a>
+</div></section>
+</main>
+<footer>Independent community project · MIT license · Developed with AI assistance <a href="https://github.com/NotTheBuddy/ValleyCompanion/releases/tag/v1.8.0-beta.1">Release notes ↗</a></footer>
+<script src="networks.js"></script><script src="demo.js"></script>
+</body>
+</html>

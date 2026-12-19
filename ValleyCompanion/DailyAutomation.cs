@@ -181,7 +181,11 @@ internal sealed class DailyAutomation
         return contributions;
     }
 
-    internal void OpenRewards() => CollectRewards(false);
+    internal void OpenRewards()
+    {
+        if (mod.Config.Enabled) CollectRewards(false);
+        else mod.Monitor.Log("Enable conveniences to collect rewards remotely.", LogLevel.Info);
+    }
 
     internal void CollectRewards(bool silent)
     {
