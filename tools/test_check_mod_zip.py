@@ -54,6 +54,33 @@ class ReleaseTests(unittest.TestCase):
         result = self.run_zip(("mod/manifest.json", manifest()), ("elsewhere/Test.dll", "dummy"))
         self.assertEqual(result["errors"], ["Missing mod/Test.dll"])
 
+    def test_misplaced_dll(self):
+        path = "Tea/bin/Release/net6.0/Tea.dll"
+        result = self.run_zip(("Tea/manifest.json", manifest(EntryDll="Tea.dll")), (path, "dummy"))
+        self.assertEqual(result["errors"], [f"Missing Tea/Tea.dll (found {path})"])
+
+    def test_ambiguous_dll(self):
+        result = self.run_zip(("manifest.json", manifest()), ("Release/Test.dll", "dummy"),
+                              ("Debug/Test.dll", "dummy"))
+        self.assertEqual(result["errors"], ["Missing Test.dll"])
+
+    def test_colliding_dll_paths_give_no_hint(self):
+        result = self.run_zip(("Tea/manifest.json", manifest(EntryDll="Tea.dll")),
+                              ("Tea/bin/Tea.dll", "dummy"), ("Tea/Bin/Tea.dll", "dummy"))
+        self.assertIn("Duplicate or case collision", result["errors"][0])
+        self.assertEqual(result["errors"][1], "Missing Tea/Tea.dll")
+
+    def test_nested_mod_owns_its_dll(self):
+        result = self.run_zip(("manifest.json", manifest()),
+                              ("Other/manifest.json", manifest("Other.Mod")), ("Other/Test.dll", "dummy"))
+        self.assertEqual(result["errors"], ["Missing Test.dll"])
+
+    def test_nested_mod_owns_its_dll_despite_folder_case(self):
+        result = self.run_zip(("manifest.json", manifest()),
+                              ("Other/manifest.json", manifest("Other.Mod")), ("other/Test.dll", "dummy"))
+        self.assertIn("Missing Test.dll", result["errors"])
+        self.assertIn("Case mismatch: expected Other/Test.dll, found other/Test.dll", result["errors"])
+
     def test_other_content_pack(self):
         other = manifest(ContentPackFor={"UniqueID": "Other.Framework"})
         self.assertEqual(self.run_zip(("manifest.json", other))["errors"], [])

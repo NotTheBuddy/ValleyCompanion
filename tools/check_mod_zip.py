@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import PurePosixPath
 import re
 import stat
 import sys
@@ -64,6 +65,7 @@ def safe(path):
 def check(path):
     errors, warnings, mods = [], [], {}
     files, names, references = {}, {}, []
+    collisions = set()
     report = {"mods": [], "errors": errors, "warnings": warnings}
 
     def read_json(name):
@@ -86,7 +88,11 @@ def check(path):
         if actual in files:
             errors.append(f"Case mismatch: expected {full}, found {actual}")
         else:
-            errors.append(f"Missing {full}")
+            key = (PurePosixPath(folder.casefold()), PurePosixPath(filename).name.casefold())
+            matches = dlls.get(key, [])
+            unique = len(matches) == 1 and matches[0].casefold() not in collisions
+            hint = f" (found {matches[0]})" if unique else ""
+            errors.append(f"Missing {full}{hint}")
         return False
 
     def inspect_manifest(name):
@@ -151,6 +157,7 @@ def check(path):
                     continue
                 key = name.casefold()
                 if key in names:
+                    collisions.add(key)
                     errors.append(f"Duplicate or case collision: {names[key]} and {name}")
                     continue
                 names[key] = name
@@ -161,6 +168,15 @@ def check(path):
             manifests = [n for n in files if n.rsplit("/", 1)[-1].lower() == "manifest.json"]
             if not manifests:
                 errors.append("Missing manifest.json")
+            # The nearest manifest owns the DLL, even when one mod is inside another.
+            mod_dirs = {PurePosixPath(name.casefold()).parent for name in manifests}
+            dlls = {}
+            for name in files:
+                if name.lower().endswith(".dll"):
+                    dll = PurePosixPath(name.casefold())
+                    owner = next((p for p in dll.parents if p in mod_dirs), None)
+                    if owner is not None:
+                        dlls.setdefault((owner, dll.name), []).append(name)
             for manifest in sorted(manifests):
                 inspect_manifest(manifest)
     except (OSError, zipfile.BadZipFile, ValueError, EOFError, NotImplementedError) as exc:
